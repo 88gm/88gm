@@ -41,7 +41,7 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 # --------------------------------------------------------------------------- content
 
 TODAY = date.today()
-NOW = TODAY.year + TODAY.timetuple().tm_yday / 366  # decimal year: the open span grows with every build
+NOW = TODAY.year + TODAY.timetuple().tm_yday / 366  # decimal year: the current role grows with every build
 AXIS = (2019, TODAY.year + 1)
 
 
@@ -62,29 +62,29 @@ CAREER = [
     Span("CPQi", "Developer, BTG Pactual payments", 2020.8, 2022.0, ".NET Core, Lambda, SQS, Datadog"),
     Span("CI&T", "Fullstack Developer", 2022.0, 2024.5, ".NET Core, Angular, AWS"),
     Span("CI&T", "Senior IT Analyst", 2024.2, 2026.2, "Lambda, GitHub Actions, SQL"),
-    Span("CI&T", "AI Engineer", 2026.2, NOW, "Claude, MCP, evals, harness", live=True),
+    Span("CI&T", "Senior AI Engineer", 2026.2, NOW, "Claude, MCP, agent evaluation", live=True),
 ]
 
-# Certifications become "span events" on the AI Engineer row.
+# Certifications become "span events" on the current role row.
 EVENTS = [(2026.22, "AI for Devs"), (2026.59, "Claude Certified Architect")]
 
 # In the order the signal travels the loop.
 STATIONS = [
-    ("spec", "the contract"),
-    ("rules", "always on"),
-    ("skills", "on demand"),
-    ("model", "the reasoning"),
-    ("hooks", "the guardrails"),
-    ("tools + MCP", "the hands"),
-    ("subagents", "isolated context"),
-    ("traces", "what happened"),
-    ("evals", "was it any good?"),
+    ("spec", "requirements"),
+    ("rules", "standards"),
+    ("skills", "reusable tasks"),
+    ("model", "LLM"),
+    ("hooks", "guardrails"),
+    ("tools + MCP", "integrations"),
+    ("subagents", "delegation"),
+    ("traces", "observability"),
+    ("evals", "quality checks"),
 ]
 MODEL_INDEX = 3
 
 BUTTONS = {"linkedin": "LinkedIn", "website": "Website", "credential": "Claude Certified Architect"}
 
-# Real excerpt from 88gm/arize-phoenix-poc/01-agentic-loop-clima. It is the mountain's texture.
+# Real excerpt from 88gm/arize-phoenix-poc/01-agentic-loop-clima. It is the mug's texture.
 RUN_AGENT = """
 def run_agent(user_message: str, max_iterations: int = 5) -> str:
  with tracer.start_as_current_span("run_agent") as span:
@@ -108,19 +108,19 @@ def run_agent(user_message: str, max_iterations: int = 5) -> str:
 
 # --------------------------------------------------------------------------- theme
 
-# Mountains before dawn (dark) and on a misty morning (light). The amber comes from the personal site.
+# Dark and light versions of the same green. The amber comes from the personal site.
 PALETTES = {
     "dark": {
         "bg": "#0c1714", "edge": "#22382f", "ink": "#e4eee8", "mist": "#9fb6aa", "faint": "#6f897d",
         "line": "#22382f", "bar": "#3d7358", "accent": "#ffb000", "accent-text": "#ffb000",
-        "on-accent": "#0c1714", "far": "#12241d", "rock": "#13271f",
-        "m0": "#2f5647", "m1": "#467d66", "m2": "#74b593", "m3": "#e39f1a", "m4": "#ffd070",
+        "rock": "#13271f",
+        "m0": "#2f5647", "m1": "#467d66", "m2": "#74b593", "coffee": "#7a4a22",
     },
     "light": {
         "bg": "#ecf2ee", "edge": "#c3d2ca", "ink": "#12241d", "mist": "#40564b", "faint": "#5f786c",
         "line": "#c3d2ca", "bar": "#6fa389", "accent": "#ffb000", "accent-text": "#8a5200",
-        "on-accent": "#12241d", "far": "#dde8e2", "rock": "#cfddd5",
-        "m0": "#2c5443", "m1": "#4b7a65", "m2": "#7da392", "m3": "#bd7a00", "m4": "#e89c00",
+        "rock": "#cfddd5",
+        "m0": "#2c5443", "m1": "#4b7a65", "m2": "#7da392", "coffee": "#6b3f1d",
     },
 }
 
@@ -139,8 +139,6 @@ text{font-family:'Commit Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
 .d{font-family:'Departure Mono','Commit Mono',ui-monospace,Menlo,Consolas,monospace}
 .b{font-weight:600}
 .ink{fill:var(--ink)}.mist{fill:var(--mist)}.faint{fill:var(--faint)}.amber{fill:var(--accent-text)}
-.blink{animation:blink 1.1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 """
 
@@ -212,148 +210,154 @@ class Canvas:
 
 # --------------------------------------------------------------------------- hero
 
-# Mountain outlines, as (x, y) points from left to right.
-RIDGE = [
-    (0, 376), (30, 344), (62, 310), (88, 276), (104, 246), (115, 224), (123, 219), (134, 232), (148, 258),
-    (164, 272), (180, 262), (194, 244), (206, 232), (212, 214), (215, 176), (218, 136), (222, 106), (230, 88),
-    (243, 81), (257, 84), (266, 97), (270, 122), (272, 152), (277, 172), (288, 178), (300, 172), (309, 182),
-    (318, 206), (334, 232), (350, 236), (364, 216), (378, 194), (390, 188), (400, 198), (410, 194), (424, 214),
-    (440, 232), (470, 252),
-]
-FAR_RIDGE = [(16, 376), (56, 318), (96, 312), (150, 250), (186, 236), (230, 262), (300, 226), (340, 198), (372, 214),
-             (420, 176), (446, 168), (470, 180)]
-TIP = (247, 81)
 CELL_W, CELL_H = 4.8, 8.0  # one Commit Mono character at 8px
 
 
-def interpolate(points: list[tuple[float, float]], x: float) -> float:
-    if x <= points[0][0]:
-        return points[0][1]
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
-        if x <= x1:
-            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-    return points[-1][1]
+@dataclass(frozen=True)
+class Mug:
+    """Mug geometry. (cx, floor) is the center of its base; scale 1 is a 210x200 body."""
+
+    cx: float
+    floor: float
+    scale: float
+
+    @property
+    def half(self) -> float:
+        return 105 * self.scale
+
+    @property
+    def rim(self) -> float:
+        return self.floor - 190 * self.scale
+
+    def outline(self) -> str:
+        """Body plus handle. The handle is a ring, so the path relies on the evenodd rule."""
+        k, x0, x1 = self.scale, self.cx - self.half, self.cx + self.half
+        corner = 30 * k
+        body = (f"M{x0:g} {self.rim:g}A{self.half:g} {20 * k:g} 0 0 1 {x1:g} {self.rim:g}V{self.floor - corner:g}"
+                f"Q{x1:g} {self.floor:g} {x1 - corner:g} {self.floor:g}H{x0 + corner:g}"
+                f"Q{x0:g} {self.floor:g} {x0:g} {self.floor - corner:g}Z")
+        top, bottom = self.rim + 34 * k, self.rim + 144 * k
+        inner_bottom = bottom - 24 * k
+        handle = (f"M{x1:g} {top:g}h{16 * k:g}a{55 * k:g} {55 * k:g} 0 0 1 0 {110 * k:g}h{-16 * k:g}V{inner_bottom:g}"
+                  f"h{16 * k:g}a{31 * k:g} {31 * k:g} 0 0 0 0 {-62 * k:g}h{-16 * k:g}Z")
+        return body + handle
 
 
-def rock_noise(seed: int = 88):
-    """Value noise stretched vertically, to look like cracks in granite."""
+def mug_level(mug: Mug, x: float, y: float, noise) -> str:
+    """Shade class for one character: a cylinder lit from the left."""
+    u = (x - mug.cx) / mug.half
+    if u > 1:  # handle: a thin tube, lit on its upper part
+        light = 0.86 - (y - mug.rim) / (260 * mug.scale)
+    else:
+        light = -0.62 * u + 0.78 * math.sqrt(max(0.0, 1 - u * u))
+    light += 0.22 * (noise(x, y) - 0.5)
+    return "m2" if light > 0.7 else "m1" if light > 0.36 else "m0"
+
+
+def value_noise(seed: int = 88):
+    """Smooth noise, so the bands of light don't have perfectly straight edges."""
     rng = random.Random(seed)
     grid = [[rng.random() for _ in range(64)] for _ in range(64)]
 
     def sample(x: float, y: float) -> float:
-        gx, gy = x / 11, y / 46
+        gx, gy = x / 11, y / 24
         ix, iy = int(gx), int(gy)
         fx, fy = gx - ix, gy - iy
-        fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
-        at = lambda i, j: grid[j % 64][i % 64]
-        top = at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx
-        bottom = at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx
+        top = grid[iy % 64][ix % 64] * (1 - fx) + grid[iy % 64][(ix + 1) % 64] * fx
+        bottom = grid[(iy + 1) % 64][ix % 64] * (1 - fx) + grid[(iy + 1) % 64][(ix + 1) % 64] * fx
         return top * (1 - fy) + bottom * fy
 
     return sample
 
 
-def mountain(canvas: Canvas, left: float, top: float, width: float, floor: float) -> None:
-    """Draws the mountains out of the run_agent code. Light comes from the left and hits the peaks first."""
-    front = [(left + x, top + y) for x, y in RIDGE]
-    back = [(left + x, top + y) for x, y in FAR_RIDGE]
-    path = lambda pts: "M" + "L".join(f"{x:g} {y:g}" for x, y in [*pts, (pts[-1][0], floor), (pts[0][0], floor)]) + "Z"
-
-    canvas.defs.append(f'<clipPath id="ridge"><path d="{path(front)}"/></clipPath>')
-    canvas.add(f'<path d="{path(back)}" fill="var(--far)"/><path d="{path(front)}" fill="var(--rock)"/>')
+def draw_mug(canvas: Canvas, mug: Mug) -> None:
+    """Draws a coffee mug out of the run_agent code."""
+    k = mug.scale
+    outline = mug.outline()
+    canvas.defs.append(f'<clipPath id="mug"><path d="{outline}" clip-rule="evenodd"/></clipPath>')
     canvas.css.append(
-        ".rock{font-size:8px;white-space:pre}"
-        + "".join(f".m{i}{{fill:var(--m{i})}}" for i in range(5))
-        + ".m3{animation:dawn 5s ease-out backwards}.m4{animation:dawn 4s 1.2s ease-out backwards}"
-        "@keyframes dawn{from{fill:var(--m1)}}"
+        ".code{font-size:8px;white-space:pre}"
+        + "".join(f".m{i}{{fill:var(--m{i})}}" for i in range(3))
+        + ".cursor{animation:cursor 1.1s steps(1) infinite}@keyframes cursor{50%{opacity:0}}"
     )
+    canvas.add(f'<path d="{outline}" fill="var(--rock)" fill-rule="evenodd"/>')
 
-    noise = rock_noise()
+    noise = value_noise()
     code = " ".join(RUN_AGENT.split())
     canvas.use_chars("400", code)
-    cursor = 0
-    rows: list[str] = []
-    y = min(p[1] for p in front)
-    while y < floor:
-        column, run_start, cells = 0, None, []
-        while left + column * CELL_W < left + width:
-            x = left + column * CELL_W
-            mid = x + CELL_W / 2
-            depth = (y + CELL_H) - interpolate(front, mid)
-            if depth > 0:
-                run_start = x if run_start is None else run_start
-                cells.append((code[cursor % len(code)], rock_level(front, mid, y, depth, top, noise)))
-                cursor += 1
-            elif cells:
-                rows.append(rock_row(run_start, y, cells))
-                run_start, cells = None, []
-            column += 1
-        if cells:
-            rows.append(rock_row(run_start, y, cells))
+    left, right = mug.cx - mug.half, mug.cx + mug.half + 74 * k
+    columns = math.ceil((right - left) / CELL_W)
+    rows, cursor, y = [], 0, mug.rim - 20 * k
+    while y < mug.floor:
+        cells = []
+        for column in range(columns):
+            x = left + (column + 0.5) * CELL_W
+            cells.append((code[cursor % len(code)], mug_level(mug, x, y + CELL_H / 2, noise)))
+            cursor += 1
+        rows.append(code_row(left, y, cells))
         y += CELL_H
-    canvas.add(f'<g clip-path="url(#ridge)">{"".join(rows)}</g>')
+    canvas.add(f'<g clip-path="url(#mug)">{"".join(rows)}</g>')
+
+    canvas.add(f'<ellipse cx="{mug.cx:g}" cy="{mug.rim:g}" rx="{mug.half:g}" ry="{20 * k:g}" fill="var(--m2)"/>'
+               f'<ellipse cx="{mug.cx:g}" cy="{mug.rim + 1:g}" rx="{mug.half - 6 * k:g}" ry="{15.5 * k:g}" fill="var(--m0)"/>'
+               f'<ellipse cx="{mug.cx:g}" cy="{mug.rim + 4 * k:g}" rx="{mug.half - 12 * k:g}" ry="{11.5 * k:g}" '
+               'fill="var(--coffee)"/>')
+    size = 77 * k
+    start, baseline = mug.cx - size * ADVANCE["departure"], mug.rim + 128 * k
+    for index, char in enumerate(">_"):
+        canvas.text(start + index * size * ADVANCE["departure"], baseline, char, size, "d" + " cursor" * index,
+                    extra=' fill="var(--accent)"')
+    draw_steam(canvas, mug, code)
 
 
-def rock_level(front, x: float, y: float, depth: float, top: float, noise) -> int:
-    reach = 5 + depth * 0.22
-    slope = (interpolate(front, x - reach) - interpolate(front, x + reach)) / (2 * reach)
-    light = 0.42 + 0.34 * math.tanh(slope * 1.1) + 0.52 * (noise(x, y) - 0.5)
-    altitude = 1 - (y - top - 80) / 260
-    if light > 0.60 and altitude > 0.46:
-        return 4 if light > 0.78 and altitude > 0.6 else 3
-    light -= max(0.0, depth - 60) / 420
-    return 2 if light > 0.52 else 1 if light > 0.3 else 0
+def draw_steam(canvas: Canvas, mug: Mug, code: str) -> None:
+    """Three wisps of characters that fade out as they rise."""
+    canvas.css.append(
+        ".steam{animation:steam 5s ease-in-out infinite alternate}"
+        "@keyframes steam{from{transform:translateY(5px);opacity:.55}to{transform:translateY(-5px);opacity:1}}"
+    )
+    letters = code.replace(" ", "")
+    index = 0
+    for wisp, (offset, height) in enumerate([(-44, 88), (0, 116), (44, 78)]):
+        glyphs = []
+        steps = int(height * mug.scale / CELL_H)
+        for step in range(steps):
+            progress = step / steps
+            x = mug.cx + offset * mug.scale + 9 * mug.scale * math.sin(step * 0.62 + wisp * 1.7)
+            y = mug.rim - 24 * mug.scale - step * CELL_H
+            glyphs.append(f'<text class="code mist" x="{x - CELL_W:.1f}" y="{y:.1f}" opacity="{0.85 * (1 - progress) + 0.08:.2f}">'
+                          f"{escape(letters[index:index + 2], quote=False)}</text>")
+            index += 2
+        canvas.add(f'<g class="steam" style="animation-delay:-{wisp * 1.9:.1f}s">{"".join(glyphs)}</g>')
 
 
-def rock_row(x: float, y: float, cells: list[tuple[str, int]]) -> str:
+def code_row(x: float, y: float, cells: list[tuple[str, str]]) -> str:
     spans, index = [], 0
     while index < len(cells):
         end = index
         while end < len(cells) and cells[end][1] == cells[index][1]:
             end += 1
         chunk = escape("".join(char for char, _ in cells[index:end]), quote=False)
-        spans.append(f'<tspan class="m{cells[index][1]}">{chunk}</tspan>')
+        spans.append(f'<tspan class="{cells[index][1]}">{chunk}</tspan>')
         index = end
-    return f'<text class="rock" xml:space="preserve" x="{x:g}" y="{y + 6.6:g}">{"".join(spans)}</text>'
-
-
-def fog(canvas: Canvas, banks: list[tuple[float, float, float, float]]) -> None:
-    """Fog: background-colored ellipses drifting slowly over the rock."""
-    canvas.defs.append(
-        '<radialGradient id="fog"><stop stop-color="var(--bg)" stop-opacity=".9"/>'
-        '<stop offset=".45" stop-color="var(--bg)" stop-opacity=".6"/>'
-        '<stop offset="1" stop-color="var(--bg)" stop-opacity="0"/></radialGradient>'
-    )
-    canvas.css.append(
-        ".fog{animation:drift 26s ease-in-out infinite alternate}"
-        "@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(60px)}}"
-    )
-    canvas.add('<g clip-path="url(#ridge)">')
-    for index, (cx, cy, rx, ry) in enumerate(banks):
-        canvas.add(f'<ellipse class="fog" style="animation-delay:-{index * 9}s" cx="{cx:g}" cy="{cy:g}" '
-                   f'rx="{rx:g}" ry="{ry:g}" fill="url(#fog)"/>')
-    canvas.add("</g>")
+    return f'<text class="code" xml:space="preserve" x="{x:g}" y="{y + 6.6:g}">{"".join(spans)}</text>'
 
 
 def status_bar(canvas: Canvas, y: float) -> None:
-    """Footer strip. The rectangle hides whatever is left of the mountain below the line."""
+    """Footer strip. The rectangle hides anything drawn below the line."""
     canvas.add(f'<rect x="1" y="{y:g}" width="{canvas.width - 2}" height="{canvas.height - y - 1:g}" fill="var(--bg)"/>'
                f'<path d="M1 {y:g}H{canvas.width - 1}" stroke="var(--line)"/>')
 
 
-def summit_cursor(canvas: Canvas, x: float, y: float) -> None:
-    canvas.add(f'<rect class="blink" x="{x - 5:g}" y="{y - 24:g}" width="10" height="18" fill="var(--accent)"/>')
-
-
 def typed_prompt(canvas: Canvas, x: float, y: float, size: float) -> None:
-    command = "claude --agent gabriel"
+    command = "whoami"
     prompt = "$ "
     start = x + len(prompt) * size * ADVANCE["commit"]
     width = len(command) * size * ADVANCE["commit"]
     canvas.defs.append(f'<clipPath id="typed"><rect class="typed" x="{start:g}" y="{y - size:g}" '
                        f'width="{width:g}" height="{size * 1.5:g}"/></clipPath>')
     canvas.css.append(
-        f".typed{{transform-box:fill-box;transform-origin:left;animation:type 1.4s .3s steps({len(command)}) backwards}}"
+        f".typed{{transform-box:fill-box;transform-origin:left;animation:type .8s .3s steps({len(command)}) backwards}}"
         "@keyframes type{from{transform:scaleX(0)}}"
     )
     canvas.text(x, y, prompt.strip(), size, "amber")
@@ -361,8 +365,8 @@ def typed_prompt(canvas: Canvas, x: float, y: float, size: float) -> None:
 
 
 HERO_TITLE = (
-    "Gabriel Marques, AI Engineer at CI&T. I take AI agents from demo to production. "
-    "In the background, a mountain drawn with the source code of an agent."
+    "Gabriel Marques, Senior AI Engineer at CI&T, working remotely. AI agents, MCP integrations and AI-driven software "
+    "development. Illustration: a coffee mug drawn with source code."
 )
 
 
@@ -371,22 +375,20 @@ def hero_desktop(theme: str) -> str:
     c.defs.append('<clipPath id="frame"><rect x="1" y="1" width="844" height="398" rx="9.5"/></clipPath>')
     c.card()
     c.add('<g clip-path="url(#frame)">')
-    mountain(c, left=376, top=0, width=470, floor=360)
-    fog(c, [(500, 300, 150, 22), (700, 268, 130, 14), (640, 344, 230, 30)])
-    summit_cursor(c, 376 + TIP[0], TIP[1])
+    draw_mug(c, Mug(cx=638, floor=360, scale=1))
     status_bar(c, 360)
     c.add("</g>")
 
     typed_prompt(c, 40, 56, 14)
     c.text(37, 138, "Gabriel", 88, "d ink")
     c.text(37, 214, "Marques", 88, "d ink")
-    c.text(38, 272, "AI Engineer", 44, "d amber")
-    c.text(40, 308, "I take AI agents from", 15, "ink")
-    c.text(40, 330, "demo to production.", 15, "ink")
+    c.text(38, 270, "Senior AI Engineer", 38.5, "d amber")
+    c.text(40, 308, "AI agents, MCP integrations and", 15, "ink")
+    c.text(40, 330, "AI-driven software development.", 15, "ink")
 
     c.text(40, 385, "CI&T", 13, "b ink")
     c.text(106, 385, "Remote", 13, "mist")
-    c.text(806, 385, "harness engineering, evals, MCP, AI-driven SDLC", 13, "mist", "end")
+    c.text(806, 385, "In software engineering since 2019", 13, "mist", "end")
     return c.render()
 
 
@@ -395,18 +397,16 @@ def hero_mobile() -> str:
     c.defs.append('<clipPath id="frame"><rect x="1" y="1" width="338" height="518" rx="9.5"/></clipPath>')
     c.card()
     c.add('<g clip-path="url(#frame)">')
-    mountain(c, left=-76, top=202, width=470, floor=476)
-    fog(c, [(90, 462, 130, 20), (270, 440, 110, 14)])
-    summit_cursor(c, -76 + TIP[0], 202 + TIP[1])
+    draw_mug(c, Mug(cx=152, floor=476, scale=0.68))
     status_bar(c, 476)
     c.add("</g>")
 
     typed_prompt(c, 22, 38, 13)
     c.text(20, 98, "Gabriel", 66, "d ink")
     c.text(20, 155, "Marques", 66, "d ink")
-    c.text(21, 198, "AI Engineer", 33, "d amber")
-    c.text(22, 226, "I take AI agents from demo", 14, "ink")
-    c.text(22, 246, "to production.", 14, "ink")
+    c.text(21, 194, "Senior AI Engineer", 24.75, "d amber")
+    c.text(22, 226, "AI agents, MCP integrations and", 14, "ink")
+    c.text(22, 246, "AI-driven software development.", 14, "ink")
 
     c.text(22, 503, "CI&T", 13, "b ink")
     c.text(318, 503, "Remote", 13, "mist", "end")
@@ -453,7 +453,7 @@ def trace_desktop(theme: str) -> str:
     scale = lambda year: left + (year - AXIS[0]) / (AXIS[1] - AXIS[0]) * (right - left)
     bottom = first + row * len(CAREER) + live_gap - 8
 
-    c.text(40, 44, "gabriel.career", 22, "d ink")
+    c.text(40, 44, "Career timeline", 22, "d ink")
     for year in range(AXIS[0], AXIS[1]):
         c.add(f'<path d="M{scale(year):.1f} 58V{bottom}" stroke="var(--line)"/>')
         c.text(scale(year) + 5, 66, str(year), 12, "faint")
@@ -462,7 +462,7 @@ def trace_desktop(theme: str) -> str:
         y = first + index * row + (live_gap if span.live else 0)
         x0, x1 = scale(span.start), scale(span.end)
         if span.live:
-            c.text(39, y + 11, span.role, 33, "d amber")
+            c.text(39, y + 11, span.role, 24.75, "d amber")
         else:
             c.text(40, y + 12, span.role, 14, "b ink")
         c.text(40, y + (34 if span.live else 30), span.company, 13, "mist")
@@ -480,7 +480,7 @@ def trace_desktop(theme: str) -> str:
     baseline = bottom + 35
     event_marker(c, 46, baseline - 4)
     c.text(60, baseline, "certifications: " + ", ".join(name for _, name in EVENTS), 12, "mist")
-    c.text(806, baseline, "open span, still running", 12, "amber", "end")
+    c.text(806, baseline, "current role", 12, "amber", "end")
     return c.render()
 
 
@@ -493,7 +493,7 @@ def trace_mobile() -> str:
     scale = lambda year: left + (year - AXIS[0]) / (AXIS[1] - AXIS[0]) * (right - left)
     bottom = first + row * len(CAREER) + live_gap - 10
 
-    c.text(22, 40, "gabriel.career", 22, "d ink")
+    c.text(22, 40, "Career timeline", 22, "d ink")
     for year in range(AXIS[0], AXIS[1]):
         c.text(scale(year) + (0 if year == AXIS[0] else 2), 66, f"{year}" if year == AXIS[0] else f"{year % 100}", 11, "faint")
 
@@ -520,11 +520,7 @@ def trace_mobile() -> str:
 
 # --------------------------------------------------------------------------- harness loop
 
-LOOP_TITLE = (
-    "A good model is a start. The harness is what ships. A loop of nine pieces: "
-    + ", ".join(name for name, _ in STATIONS)
-    + ". Only one of them is the model."
-)
+LOOP_TITLE = "Agent development cycle: " + ", ".join(f"{name} ({gloss})" for name, gloss in STATIONS)
 LOOP_SECONDS = 12
 
 
@@ -586,8 +582,8 @@ def loop_desktop(theme: str) -> str:
         c.text(x, name_y, name, 14, "b amber" if model else "b ink", "middle")
         c.text(x, gloss_y, gloss, 12, "mist", "middle")
 
-    c.text(423, 166, "A good model is a start.", 22, "d mist", "middle")
-    c.text(423, 196, "The harness is what ships.", 22, "d ink", "middle")
+    c.text(423, 166, "Agent development cycle", 22, "d ink", "middle")
+    c.text(423, 196, "From spec to evaluation", 22, "d mist", "middle")
     return c.render()
 
 
@@ -602,8 +598,8 @@ def loop_mobile() -> str:
     track = (f"M{x} {first}V{last}A{radius} {radius} 0 0 1 {back_x} {last}V{first}"
              f"A{radius} {radius} 0 0 1 {x} {first}Z")
     c.css.append(loop_css(length))
-    c.text(22, 40, "A good model is a start.", 16.5, "d mist")
-    c.text(22, 64, "The harness is what ships.", 16.5, "d ink")
+    c.text(22, 40, "Agent development cycle", 16.5, "d ink")
+    c.text(22, 64, "From spec to evaluation", 16.5, "d mist")
     c.add(f'<path d="{track}" fill="none" stroke="var(--line)" stroke-width="3"/>'
           f'<path class="packet" d="{track}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>')
     direction(c, back_x, (first + last) / 2, down=False)
