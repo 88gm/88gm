@@ -44,7 +44,11 @@ If I were a skill, this would be my `SKILL.md`:
 ---
 name: gabriel-marques
 description: >
-  Senior AI Engineer exploring how AI changes the way we build software, from context engineering to multi-agent workflows, Spec-Driven Development, and MCP integration. Also experienced in React, Angular, .NET Core, AWS (Lambda, EventBridge, and other services), microservices, and observability (Datadog, Grafana, CloudWatch).
+  Senior AI Engineer exploring how AI changes the way we build software,
+from context engineering to multi-agent workflows, Spec-Driven Development,and MCP integration.
+Also experienced in React, Angular, .NET Core, AWS (Lambda, EventBridge, and other services),
+microservices, and observability (Datadog, Grafana, CloudWatch).
+
 Passionate about turning emerging AI capabilities into practical, everyday engineering tools.".
 
 agents:     [Claude Code, Claude API, MCP, Arize Phoenix, OpenTelemetry, OpenRouter, Spec Kit]
