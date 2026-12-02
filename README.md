@@ -26,15 +26,6 @@ Escrevo software desde 2019, boa parte dele para banco: API de pagamento, fila, 
 </picture>
 </p>
 
-Nove peças, e só uma é o modelo. As outras oito são engenharia, e é nelas que eu trabalho. Tem código aberto de quase todas:
-
-- **[arize-phoenix-poc](https://github.com/88gm/arize-phoenix-poc)** `traces` `evals`<br>Agentic loop escrito à mão, instrumentado com OpenTelemetry. Depois o Claude vira juiz: escolheu a tool certa? Passou os parâmetros certos? A resposta bate com o que a tool devolveu?
-- **[artifact-converter](https://github.com/88gm/artifact-converter)** `subagents` `hooks`<br>Agente que converte skills, hooks, rules e subagents entre Claude Code, Copilot CLI e Devin CLI, com uma matriz do que quebra no caminho.
-- **[ai-stuff](https://github.com/88gm/ai-stuff)** `skills`<br>Minhas skills versionadas e prontas para instalar. Tem até uma que formata trabalho acadêmico na ABNT.
-- **[cca-f-study-agent](https://github.com/88gm/cca-f-study-agent)** `rules` `skills`<br>Tutor para a prova da Anthropic. Só responde com base no material, e admite quando a resposta não está lá.
-- **[mcp-server-test](https://github.com/88gm/mcp-server-test)** `tools + MCP`<br>Servidores MCP em TypeScript, incluindo consulta a PostgreSQL e SQLite.
-- **[estudos-sdd-openrouter](https://github.com/88gm/estudos-sdd-openrouter)** `spec` `rules` `tools`<br>Laboratório de spec-driven development: um agente com rules e tools próprias, rodando via OpenRouter.
-
 ## Como cheguei aqui
 
 <p>
