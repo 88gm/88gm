@@ -1,20 +1,20 @@
-"""Gera os SVGs do README do perfil (pasta assets/).
+"""Builds the SVGs used by the profile README (assets/ folder).
 
-Uso:
+Usage:
     pip install fonttools brotli
     python scripts/build_assets.py
 
-Para atualizar a carreira, os textos ou as cores, edite as constantes do topo e rode de novo.
+To update the career, copy or colors, edit the constants at the top and run it again.
 
-Por que SVG gerado em vez de widgets prontos:
-- nada depende do servidor de terceiros (o github-readme-stats público vive fora do ar);
-- as fontes vão embutidas e reduzidas só aos caracteres usados.
+Why generated SVGs instead of ready-made widgets:
+- nothing depends on third-party servers (the public github-readme-stats is often down);
+- fonts are embedded and subset to the characters actually used.
 
-Por que cada imagem tem três versões:
-- `-dark` e `-light` para desktop, escolhidas por `prefers-color-scheme` no <picture>;
-- `-mobile`, escolhida só por largura, que resolve o tema sozinha com CSS interno. O GitHub
-  reescreve os <source> que citam prefers-color-scheme quando a pessoa fixa um tema, e nessa
-  reescrita a condição de largura se perde. Por isso largura e tema nunca dividem a mesma query.
+Why each image has three versions:
+- `-dark` and `-light` for desktop, picked by `prefers-color-scheme` in <picture>;
+- `-mobile`, picked by width only, which handles the theme itself with inner CSS. GitHub rewrites
+  every <source> that mentions prefers-color-scheme when a user pins a theme, and the width
+  condition is lost in that rewrite. So width and theme never share a media query.
 """
 
 from __future__ import annotations
@@ -32,22 +32,22 @@ from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
-logging.getLogger("fontTools").setLevel(logging.ERROR)  # avisa de uma tabela que não usamos
+logging.getLogger("fontTools").setLevel(logging.ERROR)  # it warns about a table we don't use
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 FONTS = Path(__file__).resolve().parent / "fonts"
 
-# --------------------------------------------------------------------------- conteúdo
+# --------------------------------------------------------------------------- content
 
 TODAY = date.today()
-NOW = TODAY.year + TODAY.timetuple().tm_yday / 366  # ano decimal: o span aberto cresce a cada build
+NOW = TODAY.year + TODAY.timetuple().tm_yday / 366  # decimal year: the open span grows with every build
 AXIS = (2019, TODAY.year + 1)
 
 
 @dataclass(frozen=True)
 class Span:
-    """Um emprego, desenhado como um span de trace. Datas em ano decimal."""
+    """A job, drawn as a trace span. Dates are decimal years."""
 
     company: str
     role: str
@@ -58,33 +58,33 @@ class Span:
 
 
 CAREER = [
-    Span("Target Work", "Estágio e Júnior Fullstack", 2019.5, 2020.8, "C#, React, RabbitMQ"),
-    Span("CPQi", "Analista, pagamentos do BTG Pactual", 2020.8, 2022.0, ".NET Core, Lambda, SQS, Datadog"),
-    Span("CI&T", "Fullstack", 2022.0, 2024.5, ".NET Core, Angular, AWS"),
-    Span("CI&T", "Analista de Sistemas Sênior", 2024.2, 2026.2, "Lambda, GitHub Actions, SQL"),
+    Span("Target Work", "Intern, then Junior Fullstack", 2019.5, 2020.8, "C#, React, RabbitMQ"),
+    Span("CPQi", "Developer, BTG Pactual payments", 2020.8, 2022.0, ".NET Core, Lambda, SQS, Datadog"),
+    Span("CI&T", "Fullstack Developer", 2022.0, 2024.5, ".NET Core, Angular, AWS"),
+    Span("CI&T", "Senior IT Analyst", 2024.2, 2026.2, "Lambda, GitHub Actions, SQL"),
     Span("CI&T", "AI Engineer", 2026.2, NOW, "Claude, MCP, evals, harness", live=True),
 ]
 
-# Certificações viram "span events" na linha de AI Engineer.
-EVENTS = [(2026.22, "AI para Devs"), (2026.59, "Claude Certified Architect")]
+# Certifications become "span events" on the AI Engineer row.
+EVENTS = [(2026.22, "AI for Devs"), (2026.59, "Claude Certified Architect")]
 
-# Na ordem em que o sinal percorre o loop.
+# In the order the signal travels the loop.
 STATIONS = [
-    ("spec", "o contrato"),
-    ("rules", "o que vale sempre"),
-    ("skills", "sob demanda"),
-    ("modelo", "raciocina"),
-    ("hooks", "a trava"),
-    ("tools + MCP", "as mãos"),
-    ("subagents", "contexto isolado"),
-    ("traces", "o que aconteceu"),
-    ("evals", "ficou bom mesmo?"),
+    ("spec", "the contract"),
+    ("rules", "always on"),
+    ("skills", "on demand"),
+    ("model", "the reasoning"),
+    ("hooks", "the guardrails"),
+    ("tools + MCP", "the hands"),
+    ("subagents", "isolated context"),
+    ("traces", "what happened"),
+    ("evals", "was it any good?"),
 ]
 MODEL_INDEX = 3
 
-BUTTONS = {"linkedin": "LinkedIn", "site": "Site", "credencial": "Claude Certified Architect"}
+BUTTONS = {"linkedin": "LinkedIn", "website": "Website", "credential": "Claude Certified Architect"}
 
-# Trecho real de 88gm/arize-phoenix-poc/01-agentic-loop-clima. É a textura da montanha.
+# Real excerpt from 88gm/arize-phoenix-poc/01-agentic-loop-clima. It is the mountain's texture.
 RUN_AGENT = """
 def run_agent(user_message: str, max_iterations: int = 5) -> str:
  with tracer.start_as_current_span("run_agent") as span:
@@ -106,9 +106,9 @@ def run_agent(user_message: str, max_iterations: int = 5) -> str:
  messages.append({"role": "user", "content": tool_results})
 """
 
-# --------------------------------------------------------------------------- tema
+# --------------------------------------------------------------------------- theme
 
-# Madrugada na serra (dark) e manhã de neblina (light). O âmbar é o mesmo do site pessoal.
+# Mountains before dawn (dark) and on a misty morning (light). The amber comes from the personal site.
 PALETTES = {
     "dark": {
         "bg": "#0c1714", "edge": "#22382f", "ink": "#e4eee8", "mist": "#9fb6aa", "faint": "#6f897d",
@@ -146,11 +146,11 @@ text{font-family:'Commit Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
 
 # --------------------------------------------------------------------------- SVG
 
-ADVANCE = {"commit": 0.6, "departure": 7 / 11}  # largura de um caractere, em em
+ADVANCE = {"commit": 0.6, "departure": 7 / 11}  # width of one character, in em
 
 
 def font_face(family: str, weight: int, file: str, chars: set[str]) -> str:
-    """Reduz a fonte aos caracteres usados e devolve um @font-face com ela embutida."""
+    """Subsets the font to the characters used and returns an @font-face with it embedded."""
     font = TTFont(FONTS / file)
     options = subset.Options(flavor="woff2", layout_features=[], hinting=False, notdef_outline=True)
     subsetter = subset.Subsetter(options)
@@ -167,7 +167,7 @@ def font_face(family: str, weight: int, file: str, chars: set[str]) -> str:
 
 
 class Canvas:
-    """Acumula elementos SVG e registra quais caracteres cada fonte precisa ter."""
+    """Collects SVG elements and tracks which characters each font needs."""
 
     def __init__(self, width: int, height: int, title: str, theme: str) -> None:
         self.width, self.height, self.title, self.theme = width, height, title, theme
@@ -212,8 +212,7 @@ class Canvas:
 
 # --------------------------------------------------------------------------- hero
 
-# Perfil da Serra dos Órgãos visto de Teresópolis, da esquerda para a direita:
-# Escalavrado, Dedo de Deus, Cabeça de Peixe.
+# Mountain outlines, as (x, y) points from left to right.
 RIDGE = [
     (0, 376), (30, 344), (62, 310), (88, 276), (104, 246), (115, 224), (123, 219), (134, 232), (148, 258),
     (164, 272), (180, 262), (194, 244), (206, 232), (212, 214), (215, 176), (218, 136), (222, 106), (230, 88),
@@ -224,7 +223,7 @@ RIDGE = [
 FAR_RIDGE = [(16, 376), (56, 318), (96, 312), (150, 250), (186, 236), (230, 262), (300, 226), (340, 198), (372, 214),
              (420, 176), (446, 168), (470, 180)]
 TIP = (247, 81)
-CELL_W, CELL_H = 4.8, 8.0  # uma letra de Commit Mono em corpo 8
+CELL_W, CELL_H = 4.8, 8.0  # one Commit Mono character at 8px
 
 
 def interpolate(points: list[tuple[float, float]], x: float) -> float:
@@ -237,7 +236,7 @@ def interpolate(points: list[tuple[float, float]], x: float) -> float:
 
 
 def rock_noise(seed: int = 88):
-    """Ruído de valor esticado na vertical, para parecer as fendas do granito."""
+    """Value noise stretched vertically, to look like cracks in granite."""
     rng = random.Random(seed)
     grid = [[rng.random() for _ in range(64)] for _ in range(64)]
 
@@ -255,7 +254,7 @@ def rock_noise(seed: int = 88):
 
 
 def mountain(canvas: Canvas, left: float, top: float, width: float, floor: float) -> None:
-    """Desenha a serra com o código do run_agent. A luz vem da esquerda e pega primeiro os cumes."""
+    """Draws the mountains out of the run_agent code. Light comes from the left and hits the peaks first."""
     front = [(left + x, top + y) for x, y in RIDGE]
     back = [(left + x, top + y) for x, y in FAR_RIDGE]
     path = lambda pts: "M" + "L".join(f"{x:g} {y:g}" for x, y in [*pts, (pts[-1][0], floor), (pts[0][0], floor)]) + "Z"
@@ -319,7 +318,7 @@ def rock_row(x: float, y: float, cells: list[tuple[str, int]]) -> str:
 
 
 def fog(canvas: Canvas, banks: list[tuple[float, float, float, float]]) -> None:
-    """Neblina da serra: elipses na cor do fundo que deslizam devagar por cima da rocha."""
+    """Fog: background-colored ellipses drifting slowly over the rock."""
     canvas.defs.append(
         '<radialGradient id="fog"><stop stop-color="var(--bg)" stop-opacity=".9"/>'
         '<stop offset=".45" stop-color="var(--bg)" stop-opacity=".6"/>'
@@ -337,7 +336,7 @@ def fog(canvas: Canvas, banks: list[tuple[float, float, float, float]]) -> None:
 
 
 def status_bar(canvas: Canvas, y: float) -> None:
-    """Faixa do rodapé. O retângulo cobre o que sobra da montanha abaixo da linha."""
+    """Footer strip. The rectangle hides whatever is left of the mountain below the line."""
     canvas.add(f'<rect x="1" y="{y:g}" width="{canvas.width - 2}" height="{canvas.height - y - 1:g}" fill="var(--bg)"/>'
                f'<path d="M1 {y:g}H{canvas.width - 1}" stroke="var(--line)"/>')
 
@@ -362,8 +361,8 @@ def typed_prompt(canvas: Canvas, x: float, y: float, size: float) -> None:
 
 
 HERO_TITLE = (
-    "Gabriel Marques, AI Engineer na CI&T. Ao fundo, o Dedo de Deus visto de Teresópolis, "
-    "desenhado com o código de um agente."
+    "Gabriel Marques, AI Engineer at CI&T. I take AI agents from demo to production. "
+    "In the background, a mountain drawn with the source code of an agent."
 )
 
 
@@ -377,19 +376,17 @@ def hero_desktop(theme: str) -> str:
     summit_cursor(c, 376 + TIP[0], TIP[1])
     status_bar(c, 360)
     c.add("</g>")
-    c.text(376 + TIP[0] + 36, 92, "Dedo de Deus", 12, "mist")
-    c.text(376 + TIP[0] + 36, 108, "1.692 m", 12, "faint")
 
     typed_prompt(c, 40, 56, 14)
     c.text(37, 138, "Gabriel", 88, "d ink")
     c.text(37, 214, "Marques", 88, "d ink")
     c.text(38, 272, "AI Engineer", 44, "d amber")
-    c.text(40, 308, "Faço agente de IA sair da", 15, "ink")
-    c.text(40, 330, "demo e aguentar produção.", 15, "ink")
+    c.text(40, 308, "I take AI agents from", 15, "ink")
+    c.text(40, 330, "demo to production.", 15, "ink")
 
     c.text(40, 385, "CI&T", 13, "b ink")
-    c.text(106, 385, "Teresópolis, RJ", 13, "mist")
-    c.text(806, 385, "harness engineering, evals, MCP, SDLC com IA", 13, "mist", "end")
+    c.text(106, 385, "Remote", 13, "mist")
+    c.text(806, 385, "harness engineering, evals, MCP, AI-driven SDLC", 13, "mist", "end")
     return c.render()
 
 
@@ -408,20 +405,18 @@ def hero_mobile() -> str:
     c.text(20, 98, "Gabriel", 66, "d ink")
     c.text(20, 155, "Marques", 66, "d ink")
     c.text(21, 198, "AI Engineer", 33, "d amber")
-    c.text(22, 226, "Faço agente de IA sair da demo", 14, "ink")
-    c.text(22, 246, "e aguentar produção.", 14, "ink")
-    c.text(318, 296, "Dedo de Deus", 11, "mist", "end")
-    c.text(318, 311, "1.692 m", 11, "faint", "end")
+    c.text(22, 226, "I take AI agents from demo", 14, "ink")
+    c.text(22, 246, "to production.", 14, "ink")
 
     c.text(22, 503, "CI&T", 13, "b ink")
-    c.text(318, 503, "Teresópolis, RJ", 13, "mist", "end")
+    c.text(318, 503, "Remote", 13, "mist", "end")
     return c.render()
 
 
-# --------------------------------------------------------------------------- trace da carreira
+# --------------------------------------------------------------------------- career trace
 
-TRACE_TITLE = "Trace da carreira: " + "; ".join(
-    f"{s.role} na {s.company}, {int(s.start)} a {'hoje' if s.live else int(s.end)}" for s in CAREER
+TRACE_TITLE = "Career trace: " + "; ".join(
+    f"{s.role} at {s.company}, {int(s.start)} to {'now' if s.live else int(s.end)}" for s in CAREER
 )
 TRACE_CSS = """
 .grow{transform-box:fill-box;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) backwards}
@@ -433,7 +428,7 @@ TRACE_CSS = """
 
 def trace_bar(c: Canvas, span: Span, index: int, x0: float, x1: float, y: float, height: float) -> None:
     fill = "var(--accent)" if span.live else "var(--bar)"
-    # Cópia esmaecida e parada: a barra existe mesmo se a animação não tiver começado.
+    # Faded static copy: the bar is there even if the animation hasn't started.
     c.add(f'<rect x="{x0:.1f}" y="{y:g}" width="{x1 - x0:.1f}" height="{height:g}" rx="2" fill="{fill}" opacity=".35"/>')
     c.add(f'<rect class="grow" style="animation-delay:{0.25 + index * 0.28:.2f}s" x="{x0:.1f}" y="{y:g}" '
           f'width="{x1 - x0:.1f}" height="{height:g}" rx="2" fill="{fill}"/>')
@@ -458,7 +453,7 @@ def trace_desktop(theme: str) -> str:
     scale = lambda year: left + (year - AXIS[0]) / (AXIS[1] - AXIS[0]) * (right - left)
     bottom = first + row * len(CAREER) + live_gap - 8
 
-    c.text(40, 44, "gabriel.carreira", 22, "d ink")
+    c.text(40, 44, "gabriel.career", 22, "d ink")
     for year in range(AXIS[0], AXIS[1]):
         c.add(f'<path d="M{scale(year):.1f} 58V{bottom}" stroke="var(--line)"/>')
         c.text(scale(year) + 5, 66, str(year), 12, "faint")
@@ -471,7 +466,7 @@ def trace_desktop(theme: str) -> str:
         else:
             c.text(40, y + 12, span.role, 14, "b ink")
         c.text(40, y + (34 if span.live else 30), span.company, 13, "mist")
-        before = span.start > 2023  # sem espaço à direita, o texto vai para a esquerda da barra
+        before = span.start > 2023  # no room on the right, so the text is end-aligned
         label_x, anchor = (x1, "end") if before else (x0, "start")
         c.add(f'<rect x="{label_x - (len(span.stack) * 7.2 + 6 if before else 2):.1f}" y="{y + 18}" '
               f'width="{len(span.stack) * 7.2 + 8:.1f}" height="17" fill="var(--bg)"/>')
@@ -484,8 +479,8 @@ def trace_desktop(theme: str) -> str:
     c.add(f'<path d="M1 {bottom + 10}H845" stroke="var(--line)"/>')
     baseline = bottom + 35
     event_marker(c, 46, baseline - 4)
-    c.text(60, baseline, "certificações: " + " e ".join(name for _, name in EVENTS), 12, "mist")
-    c.text(806, baseline, "span aberto, ainda rodando", 12, "amber", "end")
+    c.text(60, baseline, "certifications: " + ", ".join(name for _, name in EVENTS), 12, "mist")
+    c.text(806, baseline, "open span, still running", 12, "amber", "end")
     return c.render()
 
 
@@ -498,7 +493,7 @@ def trace_mobile() -> str:
     scale = lambda year: left + (year - AXIS[0]) / (AXIS[1] - AXIS[0]) * (right - left)
     bottom = first + row * len(CAREER) + live_gap - 10
 
-    c.text(22, 40, "gabriel.carreira", 22, "d ink")
+    c.text(22, 40, "gabriel.career", 22, "d ink")
     for year in range(AXIS[0], AXIS[1]):
         c.text(scale(year) + (0 if year == AXIS[0] else 2), 66, f"{year}" if year == AXIS[0] else f"{year % 100}", 11, "faint")
 
@@ -517,18 +512,18 @@ def trace_mobile() -> str:
         event_marker(c, scale(year), live_y - 12, stem=12)
     c.add(f'<path d="M1 {bottom}H339" stroke="var(--line)"/>')
     event_marker(c, 28, bottom + 20)
-    c.text(40, bottom + 24, "AI para Devs (branas.io)", 11.5, "mist")
+    c.text(40, bottom + 24, "AI for Devs (branas.io)", 11.5, "mist")
     event_marker(c, 28, bottom + 40)
     c.text(40, bottom + 44, "Claude Certified Architect", 11.5, "mist")
     return c.render()
 
 
-# --------------------------------------------------------------------------- loop do harness
+# --------------------------------------------------------------------------- harness loop
 
 LOOP_TITLE = (
-    "Modelo bom é o começo. O harness é o que entrega. Loop de nove peças: "
+    "A good model is a start. The harness is what ships. A loop of nine pieces: "
     + ", ".join(name for name, _ in STATIONS)
-    + ". Só uma delas é o modelo."
+    + ". Only one of them is the model."
 )
 LOOP_SECONDS = 12
 
@@ -591,8 +586,8 @@ def loop_desktop(theme: str) -> str:
         c.text(x, name_y, name, 14, "b amber" if model else "b ink", "middle")
         c.text(x, gloss_y, gloss, 12, "mist", "middle")
 
-    c.text(423, 166, "Modelo bom é o começo.", 22, "d mist", "middle")
-    c.text(423, 196, "O harness é o que entrega.", 22, "d ink", "middle")
+    c.text(423, 166, "A good model is a start.", 22, "d mist", "middle")
+    c.text(423, 196, "The harness is what ships.", 22, "d ink", "middle")
     return c.render()
 
 
@@ -607,8 +602,8 @@ def loop_mobile() -> str:
     track = (f"M{x} {first}V{last}A{radius} {radius} 0 0 1 {back_x} {last}V{first}"
              f"A{radius} {radius} 0 0 1 {x} {first}Z")
     c.css.append(loop_css(length))
-    c.text(22, 40, "Modelo bom é o começo.", 16.5, "d mist")
-    c.text(22, 64, "O harness é o que entrega.", 16.5, "d ink")
+    c.text(22, 40, "A good model is a start.", 16.5, "d mist")
+    c.text(22, 64, "The harness is what ships.", 16.5, "d ink")
     c.add(f'<path d="{track}" fill="none" stroke="var(--line)" stroke-width="3"/>'
           f'<path class="packet" d="{track}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>')
     direction(c, back_x, (first + last) / 2, down=False)
@@ -620,7 +615,7 @@ def loop_mobile() -> str:
     return c.render()
 
 
-# --------------------------------------------------------------------------- botões
+# --------------------------------------------------------------------------- buttons
 
 def button(label: str, theme: str) -> str:
     size, padding = 14, 16
@@ -633,7 +628,7 @@ def button(label: str, theme: str) -> str:
     return c.render()
 
 
-# --------------------------------------------------------------------------- saída
+# --------------------------------------------------------------------------- output
 
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
